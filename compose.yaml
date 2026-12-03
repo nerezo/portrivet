@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: 'postgres:17-alpine'
+    environment:
+      - 'POSTGRES_DB=protocol_adapter'
+      - 'POSTGRES_USER=protocol_adapter'
+      - 'POSTGRES_PASSWORD=protocol_adapter'
+    ports:
+      - '5432:5432'
+
+  ollama:
+    image: 'ollama/ollama:latest'
+    ports:
+      - '11434:11434'
+    volumes:
+      - 'ollama-data:/root/.ollama'
+    # GPU varsa aç (NVIDIA + nvidia-container-toolkit gerekir):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # Konteyner ilk ayağa kalktığında modeli otomatik indirir, sonra kapanır.
+  ollama-model-init:
+    image: 'ollama/ollama:latest'
+    depends_on:
+      - ollama
+    environment:
+      - 'OLLAMA_HOST=http://ollama:11434'
+    entrypoint: >
+      sh -c "
+        until ollama list > /dev/null 2>&1; do sleep 1; done &&
+        ollama pull qwen2.5:7b
+      "
+
+volumes:
+  ollama-data:

@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: protocol-adapter
+  profiles:
+    active: dev
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: qwen2.5:7b
+    mcp:
+      server:
+        name: protocol-adapter-mcp
+        version: 0.1.0
+        instructions: >
+          Tools for the protocol-adapter shipment-event ingestion service.
+          Use ingest_message to submit a raw partner message. If its shape is
+          unrecognized, the result is PENDING_APPROVAL with a mappingRuleId -
+          use list_mapping_rules / approve_mapping_rule / reject_mapping_rule
+          to review it, then resubmit the same message. Use
+          list_partner_shipment_events to see what has already been ingested
+          for a partner.
